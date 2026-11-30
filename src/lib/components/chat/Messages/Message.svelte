@@ -37,7 +37,6 @@
 	export let regenerateResponse;
 	export let continueResponse;
 	export let mergeResponses;
-	export let branchMessage: Function = () => {};
 
 	export let addMessages;
 	export let onToolCallResolved: Function = () => {};
@@ -134,7 +133,6 @@
 				{allowToolApproval}
 				{continueResponse}
 				{regenerateResponse}
-				{branchMessage}
 				{addMessages}
 				{onToolCallResolved}
 				{forkHandler}
@@ -167,7 +165,6 @@
 					{continueResponse}
 					{regenerateResponse}
 					{mergeResponses}
-					{branchMessage}
 					{triggerScroll}
 					{addMessages}
 					{onToolCallResolved}

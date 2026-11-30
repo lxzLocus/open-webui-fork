@@ -56,7 +56,6 @@
 	export let continueResponse: Function;
 	export let regenerateResponse: Function;
 	export let mergeResponses: Function;
-	export let branchMessage: Function = () => {};
 
 	export let addMessages: Function;
 	export let onToolCallResolved: Function = () => {};
@@ -315,7 +314,6 @@
 										groupedMessageIdsIdx[selectedModelIdx] =
 											groupedMessageIds[selectedModelIdx].messageIds.length - 1;
 									}}
-									{branchMessage}
 									{addMessages}
 									{onToolCallResolved}
 									{forkHandler}
@@ -383,7 +381,6 @@
 											groupedMessageIdsIdx[modelIdx] =
 												groupedMessageIds[modelIdx].messageIds.length - 1;
 										}}
-										{branchMessage}
 										{addMessages}
 										{onToolCallResolved}
 										{forkHandler}

@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -45,8 +49,14 @@ jobs:
       - name: Merge main into dev
         run: |
           git checkout dev
-          git merge --no-edit -X ours origin/main || {
-            echo "Merge main into dev failed. Manual intervention required."
+          # Plain merge on purpose: "-X ours" silently mixes both sides of
+          # conflicting files and has produced unbuildable code on dev before.
+          if git merge --no-edit origin/main; then
+            git push origin dev
+          else
+            echo "Conflicting files:"
+            git diff --name-only --diff-filter=U
+            git merge --abort
+            echo "::error::Merge of main into dev has conflicts. Manual resolution required."
             exit 1
-          }
-          git push origin dev
+          fi
