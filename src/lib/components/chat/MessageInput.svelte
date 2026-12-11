@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getHistoryCostUsd, formatCost, usdJpyRate } from '$lib/utils/cost';
 	import { resolveMachineTarget } from '$lib/apis/machines';
 	import type { MachineContext } from '$lib/types';
 	import { estimateRequestTokens, getContextBreakdown } from '$lib/utils/contextUsage';
@@ -199,6 +200,8 @@
 	);
 
 	export let history;
+
+	$: chatCostUsd = getHistoryCostUsd(history);
 	export let runIds = null;
 	export let askUser: AskUserPrompt = {
 		show: false,
@@ -3004,6 +3007,15 @@
 								</div>
 
 								<div class="self-end flex space-x-1 me-1 min-w-0 gap-[0.03125rem]">
+									{#if chatCostUsd !== null}
+										<Tooltip content={$i18n.t('Chat cost')} placement="top">
+											<span
+												class="flex h-full shrink-0 items-center whitespace-nowrap px-1 text-[0.75rem] tabular-nums text-base-400 dark:text-base-500 select-none"
+											>
+												{formatCost(chatCostUsd, $usdJpyRate)}
+											</span>
+										</Tooltip>
+									{/if}
 									{#if $models !== null}
 										<div class="flex min-w-0 max-w-[10rem] items-center sm:max-w-[13rem]">
 											<ModelSelector

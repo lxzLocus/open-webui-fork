@@ -71,6 +71,7 @@
 	import OutputEditView from './OutputEditView.svelte';
 	import { getOutputText, replaceOutputMessageText, type OutputItem } from './structuredOutput';
 	import { getChatContext } from '$lib/components/chat/context';
+	import { getUsageCostUsd, formatCost, usdJpyRate } from '$lib/utils/cost';
 
 	const { audioQueue, models } = getChatContext();
 
@@ -85,6 +86,7 @@
 		files?: { type: string; url: string }[];
 		timestamp: number;
 		role: string;
+		usage?: Record<string, unknown>;
 		statusHistory?: {
 			done: boolean;
 			action: string;
@@ -227,6 +229,7 @@
 		: message?.selectedModelId;
 	$: showSelectedModel = !!message?.selectedModelId && message?.strategy !== 'random';
 	$: responseTimestamp = message?.meta?.response_ended_at ?? message?.timestamp;
+	$: responseCostUsd = getUsageCostUsd(message?.usage);
 
 	$: parentMessage = history.messages[message?.parentId];
 	$: statusEntries = message?.statusHistory ?? [...(message?.status ? [message?.status] : [])];
@@ -1319,10 +1322,18 @@
 										.map((line) => line.slice(2))
 										.map((line) => (line.endsWith(',') ? line.slice(0, -1) : line))
 										.map((line) =>
-											line.replace(
-												/: (\d+)$/,
-												(_, count) => `: ${Number(count).toLocaleString($i18n.language)}`
+											/^(cost|total_cost|input_cost|output_cost|prompt_cost|completion_cost): /.test(
+												line
 											)
+												? line.replace(/: (\S+)$/, (_, value) =>
+														Number.isFinite(Number(value))
+															? `: ${formatCost(Number(value), $usdJpyRate)}`
+															: `: ${value}`
+													)
+												: line.replace(
+														/: (\d+)$/,
+														(_, count) => `: ${Number(count).toLocaleString($i18n.language)}`
+													)
 										)
 										.join('\n')}
 									<span id="usage-{message.id}" hidden>{usage}</span>
@@ -1800,6 +1811,20 @@
 											>
 												{formatMessageTimestamp(responseTimestamp * 1000, $i18n.language)}
 											</time>
+										</Tooltip>
+									{/if}
+
+									{#if responseCostUsd !== null}
+										<Tooltip
+											className="flex self-center"
+											content={$i18n.t('Cost')}
+											placement="bottom"
+										>
+											<span
+												class="hover-reveal ms-1.5 shrink-0 whitespace-nowrap text-[0.6875rem] tabular-nums text-base-400 dark:text-base-600 select-none"
+											>
+												{formatCost(responseCostUsd, $usdJpyRate)}
+											</span>
 										</Tooltip>
 									{/if}
 								{/if}
