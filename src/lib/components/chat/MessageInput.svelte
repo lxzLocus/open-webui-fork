@@ -2406,11 +2406,7 @@
 													richText={$settings?.richTextInput ?? true}
 													messageInput={true}
 													{autofocus}
-													followUpSuggestion={!generating &&
-													history?.messages?.[history?.currentId]?.role === 'assistant' &&
-													history?.messages?.[history?.currentId]?.done
-														? (history.messages[history.currentId].followUps?.[0] ?? '')
-														: ''}
+													followUpSuggestion={''}
 													showFormattingToolbar={$settings?.showFormattingToolbar ?? false}
 													floatingMenuPlacement={'top-start'}
 													insertPromptAsRichText={$settings?.insertPromptAsRichText ?? false}
